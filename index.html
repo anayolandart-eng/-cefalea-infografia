@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Reloj del Dolor - Infografía</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', 'Lato', sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 10px;
+    }
+    .infografia {
+      max-width: 600px;
+      width: 100%;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .seccion {
+      padding: 25px 20px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .seccion:last-child { border-bottom: none; }
+
+    h1 { font-size: 24px; color: #1B3A5C; text-align: center; margin-bottom: 5px; }
+    h2 { font-size: 18px; color: #E87A4F; margin: 10px 0 15px; }
+    .subtitulo { text-align: center; color: #555; font-size: 14px; margin-bottom: 20px; }
+
+    .dato-destacado {
+      text-align: center;
+      font-size: 36px;
+      font-weight: bold;
+      color: #E87A4F;
+    }
+    .dato-destacado span { font-size: 16px; color: #333; display: block; }
+
+    .grafico-container {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .indicadores {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+    .indicador {
+      text-align: center;
+      flex: 1 1 120px;
+    }
+    .indicador .numero {
+      font-size: 28px;
+      font-weight: bold;
+      color: #2E8B57;
+    }
+    .indicador .etiqueta {
+      font-size: 13px;
+      color: #555;
+    }
+
+    .conclusion ul {
+      list-style: none;
+      padding-left: 0;
+    }
+    .conclusion li {
+      margin: 12px 0;
+      font-size: 15px;
+      color: #333;
+      display: flex;
+      align-items: flex-start;
+    }
+    .conclusion li::before {
+      content: "✔️";
+      margin-right: 8px;
+      color: #2E8B57;
+    }
+    .qr-note {
+      text-align: center;
+      margin-top: 20px;
+      color: #777;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="infografia">
+    <!-- Título -->
+    <div class="seccion" style="background: #1B3A5C; color: white; text-align: center;">
+      <h1 style="color: white;">EL RELOJ DEL DOLOR</h1>
+      <p style="margin-top: 5px;">1.442 pacientes con cefalea en Urgencias</p>
+      <p style="font-size: 12px; opacity: 0.8;">Hospital Clínico Universitario de Valladolid · 2025-2026</p>
+    </div>
+
+    <!-- Problema -->
+    <div class="seccion">
+      <div class="dato-destacado">183 min <span>estancia media</span></div>
+      <p style="text-align: center; margin-top: 10px;">El 47.6% espera entre 2 y 4 horas</p>
+    </div>
+
+    <!-- Quién consulta -->
+    <div class="seccion">
+      <h2>👥 ¿Quién consulta?</h2>
+      <div class="grafico-container">
+        <canvas id="generoChart" height="180"></canvas>
+      </div>
+      <p style="text-align: center; margin: 8px 0;">Edad media: <strong>45 años</strong> (migrañosos 39.6 vs 47.1, p&lt;0.001)</p>
+      <div class="grafico-container" style="margin-top: 15px;">
+        <canvas id="dxChart" height="150"></canvas>
+      </div>
+    </div>
+
+    <!-- Paradoja del triaje -->
+    <div class="seccion">
+      <h2>⏳ La paradoja del triaje</h2>
+      <div class="grafico-container">
+        <canvas id="triajeChart" height="200"></canvas>
+      </div>
+      <!-- Se eliminó la línea de ANOVA -->
+    </div>
+
+    <!-- Calidad -->
+    <div class="seccion">
+      <h2>✅ Calidad asistencial</h2>
+      <div class="indicadores">
+        <div class="indicador">
+          <div class="numero">75.9%</div>
+          <div class="etiqueta">Analgesia rápida</div>
+          <div class="etiqueta" style="font-size:11px;">(sin diferencias por sexo/edad)</div>
+        </div>
+        <div class="indicador">
+          <div class="numero">14%</div>
+          <div class="etiqueta">TAC craneal</div>
+          <div class="etiqueta" style="font-size:11px;">(solo riesgo intermedio SNOOP)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conclusiones -->
+    <div class="seccion conclusion" style="background: #f9f9f9;">
+      <h2 style="color:#1B3A5C;">📌 Conclusiones</h2>
+      <ul>
+        <li>Subtriaje del 73% (niveles IV-V) con estancias >3 horas.</li>
+        <li>Alta adherencia a protocolos de analgesia y uso prudente de TAC.</li>
+        <li>Oportunidad: circuitos rápidos para cefaleas no urgentes en tardes.</li>
+      </ul>
+    </div>
+
+    <!-- QR nota -->
+    <div class="qr-note" style="padding: 10px;">
+      Escanea el código QR en el póster para ver esta página
+    </div>
+  </div>
+
+  <script>
+    // ---- Gráfico de género (donut) ----
+    new Chart(document.getElementById('generoChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Mujeres (69.2%)', 'Hombres (30.8%)'],
+        datasets: [{
+          data: [69.2, 30.8],
+          backgroundColor: ['#1B3A5C', '#c0c0c0'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+
+    // ---- Diagnóstico (barras horizontales) ----
+    new Chart(document.getElementById('dxChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Migraña', 'Tensional', 'Racimos'],
+        datasets: [{
+          label: '%',
+          data: [23.0, 8.6, 0.5],
+          backgroundColor: '#E87A4F',
+          borderRadius: 4
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { max: 30, ticks: { callback: v => v + '%' } }
+        }
+      }
+    });
+
+    // ---- Triaje y estancia media ----
+    new Chart(document.getElementById('triajeChart'), {
+      type: 'bar',
+      data: {
+        labels: ['II Naranja', 'IV Verde', 'V Azul'],
+        datasets: [
+          {
+            label: 'Estancia media (min)',
+            data: [189.8, 180.9, 131.5],
+            backgroundColor: ['#E87A4F', '#2E8B57', '#1B3A5C'],
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ctx.raw + ' min' } }
+        },
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'minutos' } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
